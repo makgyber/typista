@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typista — Typing Trainer</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1 class="logo">Typista<span class="cursor">_</span></h1>
+    <p class="tagline">Level up your typing, one keystroke at a time.</p>
+  </header>
+
+  <main class="app-main">
+    <!-- ============ MENU / DASHBOARD ============ -->
+    <section id="menu-view" class="view">
+      <div class="summary-bar">
+        <div class="summary-item">
+          <span class="summary-value" id="summary-rounds">0</span>
+          <span class="summary-label">Rounds</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-value" id="summary-avg-wpm">0</span>
+          <span class="summary-label">Avg WPM</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-value" id="summary-avg-acc">0%</span>
+          <span class="summary-label">Avg Accuracy</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-value" id="summary-best-wpm">0</span>
+          <span class="summary-label">Best WPM</span>
+        </div>
+      </div>
+
+      <div class="mode-tabs">
+        <button id="tab-levels" class="mode-tab active">Level Trainer</button>
+        <button id="tab-invaders" class="mode-tab">Word Invaders</button>
+      </div>
+
+      <!-- Level trainer panel -->
+      <div id="panel-levels" class="mode-panel">
+        <h2 class="section-title">Choose a level</h2>
+        <div id="level-list" class="level-list"></div>
+
+        <div class="dashboard-footer">
+          <div class="history-block">
+            <h2 class="section-title">Recent activity</h2>
+            <ul id="history-list" class="history-list"></ul>
+          </div>
+          <button id="reset-btn" class="btn btn-danger">Reset progress</button>
+        </div>
+      </div>
+
+      <!-- Word Invaders panel -->
+      <div id="panel-invaders" class="mode-panel hidden">
+        <div class="invaders-intro">
+          <h2 class="section-title">Word Invaders</h2>
+          <p class="invaders-blurb">
+            Words rain down from the top. Type a word to blow it up and bank points scaled
+            to its length and complexity. Let a word reach the bottom and you lose those
+            same points. Start with 100 points — hit zero and it's over. The longer you
+            last, the faster and nastier the words get.
+          </p>
+          <button id="inv-start-btn" class="btn btn-primary btn-lg">Start Word Invaders</button>
+        </div>
+
+        <div class="summary-bar invaders-bests">
+          <div class="summary-item">
+            <span class="summary-value" id="inv-high-score">0</span>
+            <span class="summary-label">High Score</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-value" id="inv-best-words">0</span>
+            <span class="summary-label">Most Words</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-value" id="inv-best-time">0s</span>
+            <span class="summary-label">Longest Run</span>
+          </div>
+        </div>
+
+        <h2 class="section-title">Recent runs</h2>
+        <ul id="inv-runs-list" class="history-list"></ul>
+      </div>
+    </section>
+
+    <!-- ============ WORD INVADERS — PLAY ============ -->
+    <section id="invaders-view" class="view hidden">
+      <div class="game-topbar">
+        <div class="game-level-info">
+          <h2>Word Invaders</h2>
+          <p class="game-level-desc">Type the falling words before they land.</p>
+        </div>
+        <button id="inv-quit" class="btn btn-ghost">Quit</button>
+      </div>
+
+      <div class="live-stats invaders-hud">
+        <div class="stat"><span class="stat-value" id="inv-points">100</span><span class="stat-label">Points</span></div>
+        <div class="stat"><span class="stat-value" id="inv-destroyed">0</span><span class="stat-label">Destroyed</span></div>
+        <div class="stat"><span class="stat-value" id="inv-streak">0x</span><span class="stat-label">Streak</span></div>
+        <div class="stat"><span class="stat-value" id="inv-time">0s</span><span class="stat-label">Time</span></div>
+      </div>
+
+      <div class="progress-track"><div id="inv-points-bar" class="progress-fill"></div></div>
+
+      <div id="invaders-field" class="invaders-field"></div>
+
+      <input
+        id="inv-input"
+        class="typing-input inv-input"
+        type="text"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="Type a falling word and press it home..." />
+    </section>
+
+    <!-- ============ WORD INVADERS — GAME OVER ============ -->
+    <section id="inv-over-view" class="view hidden">
+      <h2 id="inv-over-title" class="result-title fail">Game over</h2>
+      <div id="inv-over-badges" class="result-badges"></div>
+
+      <div class="result-grid inv-over-grid">
+        <div class="result-stat"><span class="result-value" id="inv-over-score">0</span><span class="result-label">Score</span></div>
+        <div class="result-stat"><span class="result-value" id="inv-over-words">0</span><span class="result-label">Words</span></div>
+        <div class="result-stat"><span class="result-value" id="inv-over-time">0s</span><span class="result-label">Survived</span></div>
+      </div>
+
+      <div class="result-actions">
+        <button id="inv-play-again" class="btn btn-primary">Play again</button>
+        <button id="inv-over-menu" class="btn btn-ghost">Menu</button>
+      </div>
+    </section>
+
+    <!-- ============ GAME ============ -->
+    <section id="game-view" class="view hidden">
+      <div class="game-topbar">
+        <div class="game-level-info">
+          <h2 id="game-level-name">Level</h2>
+          <p id="game-level-desc" class="game-level-desc"></p>
+        </div>
+        <button id="quit-btn" class="btn btn-ghost">Quit</button>
+      </div>
+
+      <div class="live-stats">
+        <div class="stat"><span class="stat-value" id="live-wpm">0</span><span class="stat-label">WPM</span></div>
+        <div class="stat"><span class="stat-value" id="live-acc">100%</span><span class="stat-label">Accuracy</span></div>
+        <div class="stat"><span class="stat-value" id="live-errors">0</span><span class="stat-label">Errors</span></div>
+        <div class="stat"><span class="stat-value" id="live-time">0.0s</span><span class="stat-label">Time</span></div>
+      </div>
+
+      <div class="progress-track"><div id="live-progress" class="progress-fill"></div></div>
+
+      <div id="text-display" class="text-display" tabindex="-1"></div>
+
+      <textarea
+        id="typing-input"
+        class="typing-input"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="Start typing here..."
+        rows="3"></textarea>
+
+      <div class="game-actions">
+        <button id="restart-btn" class="btn btn-secondary">Restart round</button>
+      </div>
+    </section>
+
+    <!-- ============ RESULTS ============ -->
+    <section id="result-view" class="view hidden">
+      <h2 id="result-title" class="result-title">Result</h2>
+      <div id="result-badges" class="result-badges"></div>
+
+      <div class="result-grid">
+        <div class="result-stat"><span class="result-value" id="result-wpm">0</span><span class="result-label">WPM</span></div>
+        <div class="result-stat"><span class="result-value" id="result-acc">0%</span><span class="result-label">Accuracy</span></div>
+        <div class="result-stat"><span class="result-value" id="result-errors">0</span><span class="result-label">Errors</span></div>
+        <div class="result-stat"><span class="result-value" id="result-time">0s</span><span class="result-label">Time</span></div>
+      </div>
+
+      <p id="result-requirement" class="result-requirement"></p>
+
+      <div class="result-actions">
+        <button id="next-level-btn" class="btn btn-primary">Next level</button>
+        <button id="retry-btn" class="btn btn-secondary">Retry</button>
+        <button id="menu-btn" class="btn btn-ghost">Menu</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Progress is saved locally in your browser.</span>
+  </footer>
+
+  <script src="js/levels.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/invaders.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
