@@ -47,6 +47,8 @@
     // Mode switching + invaders menu card
     tabLevels: document.getElementById("tab-levels"),
     tabInvaders: document.getElementById("tab-invaders"),
+    tabBaybayin: document.getElementById("tab-baybayin"),
+    panelBaybayin: document.getElementById("panel-baybayin"),
     panelLevels: document.getElementById("panel-levels"),
     panelInvaders: document.getElementById("panel-invaders"),
     invStartBtn: document.getElementById("inv-start-btn"),
@@ -80,16 +82,19 @@
     el.resultView.classList.toggle("hidden", name !== "result");
     // Whenever we show a level-mode view, make sure invaders views are hidden.
     if (window.Invaders) window.Invaders.hideAll();
+    if (window.Baybayin) window.Baybayin.hideAll();
   }
 
-  // Switch the menu's mode panels (Levels vs Word Invaders).
+  // Switch the menu's mode panels (levels, invaders, baybayin).
   function setMode(mode) {
-    const isInvaders = mode === "invaders";
-    el.tabLevels.classList.toggle("active", !isInvaders);
-    el.tabInvaders.classList.toggle("active", isInvaders);
-    el.panelLevels.classList.toggle("hidden", isInvaders);
-    el.panelInvaders.classList.toggle("hidden", !isInvaders);
-    if (isInvaders) renderInvadersMenu();
+    el.tabLevels.classList.toggle("active", mode === "levels");
+    el.tabInvaders.classList.toggle("active", mode === "invaders");
+    el.tabBaybayin.classList.toggle("active", mode === "baybayin");
+    el.panelLevels.classList.toggle("hidden", mode !== "levels");
+    el.panelInvaders.classList.toggle("hidden", mode !== "invaders");
+    el.panelBaybayin.classList.toggle("hidden", mode !== "baybayin");
+    if (mode === "invaders") renderInvadersMenu();
+    if (mode === "baybayin" && window.Baybayin) window.Baybayin.renderMenu();
   }
 
   // --- Metrics --------------------------------------------------------------
@@ -417,6 +422,7 @@
     // Mode tabs + starting Word Invaders.
     el.tabLevels.addEventListener("click", () => setMode("levels"));
     el.tabInvaders.addEventListener("click", () => setMode("invaders"));
+    el.tabBaybayin.addEventListener("click", () => setMode("baybayin"));
     el.invStartBtn.addEventListener("click", () => {
       if (window.Invaders) window.Invaders.start();
     });
@@ -461,12 +467,12 @@
   }
 
   // Public API used by the invaders module to return to the menu.
-  function showMenu() {
+  function showMenu(mode = "invaders") {
     state = null;
     stopTicker();
     renderMenu();
     renderInvadersMenu();
-    setMode("invaders");
+    setMode(mode);
     showView("menu");
   }
 
@@ -485,6 +491,7 @@
     // Initialize Invaders first so its DOM refs exist before any showView()
     // call reaches into window.Invaders.hideAll().
     if (window.Invaders) window.Invaders.init();
+    if (window.Baybayin) window.Baybayin.init();
     wireEvents();
     renderMenu();
     setMode("levels");

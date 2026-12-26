@@ -19,6 +19,9 @@ const DEFAULT_STATE = {
     bestTimeMs: 0,    // longest survival time
     runs: [],         // recent runs (capped)
   },
+  // Baybayin practice, keyed by mode number (1 = flash cards, 2 = match words,
+  // 3 = Latin to Baybayin): { attempts, bestAccuracy, fastestPerfectMs }.
+  baybayin: { modes: {}, runs: [] },
 };
 
 const HISTORY_CAP = 100;
@@ -39,6 +42,12 @@ function loadState() {
         bestWords: inv.bestWords || 0,
         bestTimeMs: inv.bestTimeMs || 0,
         runs: Array.isArray(inv.runs) ? inv.runs : [],
+      },
+      baybayin: {
+        modes: (parsed.baybayin && parsed.baybayin.modes) || {},
+        runs: Array.isArray(parsed.baybayin && parsed.baybayin.runs)
+          ? parsed.baybayin.runs
+          : [],
       },
     };
   } catch (err) {
@@ -183,6 +192,33 @@ const Storage = {
     return loadState().invaders.runs.slice(0, n);
   },
 
+  // --- Baybayin ------------------------------------------------------------
+  getBaybayinMode(mode) {
+    const m = loadState().baybayin.modes[mode];
+    return m || { attempts: 0, bestAccuracy: 0, fastestPerfectMs: null };
+  },
+  recordBaybayinRun({ mode, correct, total, durationMs }) {
+    const state = loadState();
+    const prev = state.baybayin.modes[mode] || {
+      attempts: 0,
+      bestAccuracy: 0,
+      fastestPerfectMs: null,
+    };
+    const accuracy = total ? Math.round((correct / total) * 100) : 0;
+    const perfect = total > 0 && correct === total;
+    const isNewBestAccuracy = accuracy > prev.bestAccuracy;
+    const isNewFastest =
+      perfect && (prev.fastestPerfectMs === null || durationMs < prev.fastestPerfectMs);
+    state.baybayin.modes[mode] = {
+      attempts: prev.attempts + 1,
+      bestAccuracy: Math.max(prev.bestAccuracy, accuracy),
+      fastestPerfectMs: isNewFastest ? durationMs : prev.fastestPerfectMs,
+    };
+    state.baybayin.runs.unshift({ mode, correct, total, accuracy, durationMs, at: Date.now() });
+    if (state.baybayin.runs.length > HISTORY_CAP) state.baybayin.runs.length = HISTORY_CAP;
+    saveState(state);
+    return { accuracy, isNewBestAccuracy, isNewFastest };
+  },
   reset() {
     localStorage.removeItem(STORAGE_KEY);
   },

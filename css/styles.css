@@ -495,3 +495,95 @@ body {
   .invaders-field { height: 340px; }
   .inv-run-item { grid-template-columns: 1fr 1fr 0.8fr; }
 }
+
+/* ============================================================================
+   Baybayin mode
+   ========================================================================== */
+.bb-glyphs {
+  font-family: "Noto Sans Tagalog", "Noto Serif Tagalog", "Tagalog Doctrina 1593",
+    "Segoe UI Historic", system-ui, sans-serif;
+}
+.bb-mode-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+}
+.bb-mode-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bb-mode-card h3 { margin: 0; }
+.bb-mode-card p { margin: 0; color: var(--text-dim); line-height: 1.5; flex: 1; }
+.bb-mode-glyph { font-size: 2.6rem; color: var(--accent); line-height: 1.3; }
+.bb-mode-best { color: var(--text-faint); font-size: 0.85rem; min-height: 1.2em; }
+
+.bb-check { max-width: 560px; margin: 24px auto 0; text-align: center; }
+.bb-check-target {
+  font-size: 4rem;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  user-select: none;
+}
+.bb-status { min-height: 3em; line-height: 1.5; color: var(--text-dim); }
+.bb-status.ok { color: var(--correct); }
+.bb-status.bad { color: var(--incorrect); }
+
+.bb-card {
+  background: var(--bg-elev);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-top: 16px;
+  text-align: center;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  user-select: none;
+  transition: border-color 0.12s ease;
+}
+.bb-card.is-correct { border-color: var(--correct); }
+.bb-card.is-wrong { border-color: var(--incorrect); }
+.bb-prompt {
+  font-family: "Noto Sans Tagalog", "Noto Serif Tagalog", "Tagalog Doctrina 1593",
+    "Segoe UI Historic", system-ui, sans-serif;
+  font-size: 9rem;
+  line-height: 1.2;
+  color: var(--text);
+}
+.bb-card[data-mode="2"] .bb-prompt { font-size: 4.5rem; letter-spacing: 0.08em; }
+.bb-card[data-mode="3"] .bb-prompt {
+  font-family: inherit;
+  font-size: 4rem;
+  font-weight: 600;
+}
+.bb-sub { min-height: 4.5rem; display: flex; flex-direction: column; gap: 4px; }
+.bb-sub-main { font-size: 1.8rem; color: var(--accent); }
+.bb-sub-main.bb-glyphs { font-size: 3rem; }
+.bb-sub-note { color: var(--text-dim); }
+.bb-feedback { min-height: 1.5em; font-weight: 600; }
+.bb-feedback.ok { color: var(--correct); }
+.bb-feedback.bad { color: var(--incorrect); }
+.bb-feedback.warn { color: var(--warn); }
+#bb-input, #bb-check-input { font-size: 1.6rem; }
+.bb-missed-item { grid-template-columns: 1fr 1fr 2fr; }
+.bb-missed-glyph { font-size: 2rem; }
+
+@media (max-width: 720px) {
+  .bb-mode-list { grid-template-columns: 1fr; }
+  .bb-prompt { font-size: 6rem; }
+  .bb-card[data-mode="2"] .bb-prompt { font-size: 3rem; }
+}

@@ -37,6 +37,7 @@
       <div class="mode-tabs">
         <button id="tab-levels" class="mode-tab active">Level Trainer</button>
         <button id="tab-invaders" class="mode-tab">Word Invaders</button>
+        <button id="tab-baybayin" class="mode-tab">Baybayin</button>
       </div>
 
       <!-- Level trainer panel -->
@@ -83,6 +84,111 @@
 
         <h2 class="section-title">Recent runs</h2>
         <ul id="inv-runs-list" class="history-list"></ul>
+      </div>
+      <!-- Baybayin panel -->
+      <div id="panel-baybayin" class="mode-panel hidden">
+        <div class="invaders-intro">
+          <h2 class="section-title">Baybayin</h2>
+          <p class="invaders-blurb">
+            Practice typing Baybayin. You need a keyboard or layout that sends real Baybayin
+            Unicode characters (a custom keyboard, or a Baybayin layout on macOS). You will be
+            asked to type a few characters to confirm it works before your first round.
+          </p>
+        </div>
+        <div class="bb-mode-list">
+          <div class="bb-mode-card">
+            <div class="bb-mode-glyph bb-glyphs">&#x1703;</div>
+            <h3>1. Flash Cards</h3>
+            <p>A huge character appears. Type it, then see its Latin reading.</p>
+            <div id="bb-best-1" class="bb-mode-best"></div>
+            <button id="bb-start-1" class="btn btn-primary">Start</button>
+          </div>
+          <div class="bb-mode-card">
+            <div class="bb-mode-glyph bb-glyphs">&#x170A;&#x1700;&#x1711;&#x1700;</div>
+            <h3>2. Match Words</h3>
+            <p>A Tagalog word is shown in Baybayin. Type it exactly.</p>
+            <div id="bb-best-2" class="bb-mode-best"></div>
+            <button id="bb-start-2" class="btn btn-primary">Start</button>
+          </div>
+          <div class="bb-mode-card">
+            <div class="bb-mode-glyph">bata</div>
+            <h3>3. Translate</h3>
+            <p>A Tagalog word is shown in Latin letters. Type it in Baybayin.</p>
+            <div id="bb-best-3" class="bb-mode-best"></div>
+            <button id="bb-start-3" class="btn btn-primary">Start</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BAYBAYIN: KEYBOARD CHECK ============ -->
+    <section id="bb-check-view" class="view hidden">
+      <div class="bb-check">
+        <h2 class="section-title">Keyboard check</h2>
+        <p class="invaders-blurb">
+          Switch to your Baybayin keyboard or layout, then type the characters below.
+        </p>
+        <div id="bb-check-target" class="bb-check-target bb-glyphs"></div>
+        <input
+          id="bb-check-input"
+          class="typing-input bb-glyphs"
+          type="text"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Type the characters here..." />
+        <p id="bb-check-status" class="bb-status" role="status"></p>
+        <button id="bb-check-back" class="btn btn-ghost">Back</button>
+      </div>
+    </section>
+
+    <!-- ============ BAYBAYIN: PLAY ============ -->
+    <section id="bb-play-view" class="view hidden">
+      <div class="game-topbar">
+        <div class="game-level-info">
+          <h2 id="bb-play-name">Baybayin</h2>
+          <p id="bb-play-desc" class="game-level-desc"></p>
+        </div>
+        <button id="bb-quit" class="btn btn-ghost">Quit</button>
+      </div>
+      <div class="live-stats">
+        <div class="stat"><span class="stat-value" id="bb-count">1/1</span><span class="stat-label">Item</span></div>
+        <div class="stat"><span class="stat-value" id="bb-correct">0</span><span class="stat-label">Correct</span></div>
+        <div class="stat"><span class="stat-value" id="bb-acc">100%</span><span class="stat-label">Accuracy</span></div>
+        <div class="stat"><span class="stat-value" id="bb-time">0.0s</span><span class="stat-label">Time</span></div>
+      </div>
+      <div class="progress-track"><div id="bb-progress" class="progress-fill"></div></div>
+      <div id="bb-card" class="bb-card">
+        <div id="bb-prompt" class="bb-prompt"></div>
+        <div id="bb-sub" class="bb-sub"></div>
+        <div id="bb-feedback" class="bb-feedback" role="status"></div>
+      </div>
+      <input
+        id="bb-input"
+        class="typing-input bb-glyphs"
+        type="text"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="Type in Baybayin..." />
+    </section>
+
+    <!-- ============ BAYBAYIN: RESULT ============ -->
+    <section id="bb-over-view" class="view hidden">
+      <h2 id="bb-over-title" class="result-title">Result</h2>
+      <div id="bb-over-badges" class="result-badges"></div>
+      <div class="result-grid inv-over-grid">
+        <div class="result-stat"><span class="result-value" id="bb-over-correct">0</span><span class="result-label">Correct</span></div>
+        <div class="result-stat"><span class="result-value" id="bb-over-acc">0%</span><span class="result-label">Accuracy</span></div>
+        <div class="result-stat"><span class="result-value" id="bb-over-time">0s</span><span class="result-label">Time</span></div>
+      </div>
+      <h2 class="section-title">Review</h2>
+      <ul id="bb-over-missed" class="history-list"></ul>
+      <div class="result-actions">
+        <button id="bb-over-again" class="btn btn-primary">Play again</button>
+        <button id="bb-over-menu" class="btn btn-ghost">Menu</button>
       </div>
     </section>
 
@@ -200,6 +306,7 @@
   <script src="js/levels.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/invaders.js"></script>
+  <script src="js/baybayin.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>
