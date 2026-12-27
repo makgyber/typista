@@ -22,9 +22,9 @@
     ["\u1710", "sa"], ["\u1711", "ha"],
   ].map(([baybayin, latin]) => ({ baybayin, latin }));
 
-  // Words use open syllables only (consonant + vowel), so there is a single
-  // correct spelling with no final-consonant (pamudpod) convention to argue
-  // about. Baybayin is generated from the Latin spelling by transliterate().
+  // Baybayin is generated from the Latin spelling by transliterate(). A
+  // consonant with no following vowel (final consonants and clusters) is
+  // written with the pamudpod (virama, U+1714).
   const WORD_SOURCE = [
     ["ako", "I, me"], ["aso", "dog"], ["ate", "older sister"], ["ina", "mother"],
     ["ama", "father"], ["bata", "child"], ["mata", "eye"], ["kama", "bed"],
@@ -37,6 +37,15 @@
     ["binata", "young man"], ["mabuti", "good"], ["masaya", "happy"],
     ["ligaya", "joy"], ["pako", "nail"],
     ["buko", "young coconut"], ["hari", "king"], ["baka", "cow"],
+    ["bahay", "house"], ["araw", "sun, day"], ["buwan", "moon, month"],
+    ["tubig", "water"], ["kain", "eat, food"], ["ilog", "river"],
+    ["bundok", "mountain"], ["langit", "sky"], ["maganda", "beautiful"],
+    ["mahal", "dear, expensive"], ["salamat", "thank you"], ["kaibigan", "friend"],
+    ["pamilya", "family"], ["bayan", "town, country"], ["pagkain", "food"],
+    ["kapatid", "sibling"], ["paaralan", "school"], ["kanin", "cooked rice"],
+    ["isda", "fish"], ["gatas", "milk"], ["bulaklak", "flower"],
+    ["kamay", "hand"], ["ngipin", "tooth"], ["ngayon", "now"],
+    ["mabait", "kind"], ["tao", "person"], ["puso", "heart"],
   ];
 
   const CONSONANT = {
@@ -45,9 +54,10 @@
     y: "\u170C", l: "\u170E", w: "\u170F", s: "\u1710", h: "\u1711",
   };
   const VOWEL = { a: "\u1700", e: "\u1701", i: "\u1701", o: "\u1702", u: "\u1702" };
+  const VIRAMA = "\u1714";
   const KUDLIT = { a: "", e: "\u1712", i: "\u1712", o: "\u1713", u: "\u1713" };
 
-  // Latin (open syllables only) to Baybayin. Throws on anything unsupported so
+  // Latin to Baybayin. Throws on anything unsupported so
   // a bad word-list entry fails loudly instead of showing a wrong answer.
   function transliterate(word) {
     let out = "";
@@ -62,11 +72,17 @@
       const cons = word.startsWith("ng", i) ? "ng" : c;
       const base = CONSONANT[cons];
       const v = word[i + cons.length];
-      if (!base || !VOWEL[v]) {
+      if (!base) {
         throw new Error(`Cannot transliterate "${word}" at index ${i}`);
       }
-      out += base + KUDLIT[v];
-      i += cons.length + 1;
+      if (VOWEL[v]) {
+        out += base + KUDLIT[v];
+        i += cons.length + 1;
+      } else {
+        // No vowel follows: final consonant or cluster.
+        out += base + VIRAMA;
+        i += cons.length;
+      }
     }
     return out;
   }
@@ -77,9 +93,9 @@
     baybayin: transliterate(latin),
   }));
 
-  // Characters the keyboard check types: ki + ngu. Covers consonants and both
-  // kudlit (vowel) signs.
-  const CHECK_TEXT = "\u1703\u1712\u1705\u1713";
+  // Characters the keyboard check types: ki + ngu + m with pamudpod. Covers
+  // consonants, both kudlit (vowel) signs and the pamudpod.
+  const CHECK_TEXT = "\u1703\u1712\u1705\u1713\u170B\u1714";
 
   const MODES = {
     1: { name: "Flash Cards", desc: "Type the character you see." },
@@ -232,8 +248,8 @@
     if (force || v.length >= CHECK_TEXT.length) {
       setCheckStatus(
         `Received ${codePoints(v)} but expected ${codePoints(CHECK_TEXT)}. ` +
-          "Your keyboard needs to send both the consonants and the vowel signs " +
-          "(U+1712, U+1713) as separate characters. Clear the box and try again.",
+          "Your keyboard needs to send the consonants, the vowel signs " +
+          "(U+1712, U+1713) and the pamudpod (U+1714) as separate characters. Clear the box and try again.",
         "bad"
       );
     }
